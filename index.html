@@ -1,1 +1,534 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Davit Hepoyan — Սպասարկում</title>
+  <style>
+    :root {
+      --bg: #f7f6fb;
+      --card: #ffffff;
+      --ink: #171422;
+      --muted: #5d5870;
+      --brand: #7b1fa2;
+      --brand-2: #e91e63;
+      --line: #e6e2f0;
+      --danger: #b00020;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    header {
+      position: sticky;
+      top: 0;
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      z-index: 10;
+    }
+    .nav {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .logo {
+      font-weight: 800;
+      color: var(--brand);
+      font-size: 18px;
+      margin-right: auto;
+    }
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      padding: 9px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .btn.primary {
+      border: 0;
+      color: #fff;
+      background: linear-gradient(90deg, var(--brand), var(--brand-2));
+    }
+    .btn.danger {
+      border-color: #f3c6ce;
+      color: var(--danger);
+      background: #fff5f7;
+    }
+    main {
+      max-width: 1040px;
+      margin: 24px auto;
+      padding: 0 18px 90px;
+      display: grid;
+      gap: 18px;
+    }
+    .hero, .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .hero h1 { margin: 0 0 8px; font-size: 26px; }
+    .muted { color: var(--muted); margin: 0; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .pill-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      background: #fcfbfe;
+    }
+    .pill-card strong { display: block; margin-bottom: 6px; }
 
+    /* Staff list (Davit & Robot) */
+    .queue-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 14px;
+    }
+    @media (max-width: 760px) {
+      .queue-layout { grid-template-columns: 1fr; }
+    }
+    .user-item {
+      width: 100%;
+      text-align: left;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #fff;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .user-item.active { border-color: var(--brand); background: #faf3ff; }
+    .msgs {
+      min-height: 220px;
+      max-height: 340px;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      background: #faf9fd;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .msg {
+      padding: 9px 12px;
+      border-radius: 12px;
+      max-width: 85%;
+      font-size: 14px;
+    }
+    .msg.visitor { background: #ede7f6; align-self: flex-start; }
+    .msg.bot { background: #fce4ec; align-self: flex-end; }
+    .msg.davit { background: #e8f5e9; align-self: flex-end; }
+
+    /* Floating Ucom-style chat button */
+    .chat-fab {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 0;
+      color: #fff;
+      font-size: 24px;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      box-shadow: 0 10px 26px rgba(123, 31, 162, 0.35);
+      z-index: 30;
+    }
+    .chat-modal {
+      position: fixed;
+      right: 18px;
+      bottom: 88px;
+      width: min(380px, calc(100vw - 36px));
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 18px 44px rgba(23, 20, 34, 0.2);
+      overflow: hidden;
+      display: none;
+      z-index: 30;
+    }
+    .chat-modal.open { display: flex; flex-direction: column; }
+    .chat-head {
+      padding: 12px 14px;
+      color: #fff;
+      background: linear-gradient(90deg, var(--brand), var(--brand-2));
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+    .chat-body { padding: 14px; display: grid; gap: 10px; }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      font-family: inherit;
+    }
+    .blocked-screen {
+      max-width: 520px;
+      margin: 80px auto;
+      background: #fff;
+      border: 1px solid #f3c6ce;
+      border-radius: 18px;
+      padding: 28px;
+      text-align: center;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="blockedView" class="blocked-screen hidden">
+    <h2>Մուտքը փակ է</h2>
+    <p class="muted">Անունը 3 անգամ սխալ մուտքագրելու պատճառով կայքի մուտքը սահմանափակվել է։</p>
+  </div>
+
+  <div id="appView">
+    <header>
+      <div class="nav">
+        <div class="logo">Davit Hepoyan</div>
+        <button class="btn" data-section="services">Ծառայություններ</button>
+        <button class="btn" data-section="support">Աջակցություն</button>
+        <button class="btn" data-section="about">Իմ մասին</button>
+        <button class="btn primary" id="openChatBtn">Չաթ</button>
+        <button class="btn" id="staffToggleBtn">Դավիթ / Ռոբոտ ցուցակ</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" id="services">
+        <h1>Սպասարկման կենտրոն — Դավիթ և Ռոբոտ</h1>
+        <p class="muted">Առանց բիզնես բաժինների և հեռախոսների ցանկի։ Ընտրիր բաժինը կամ բացիր ներքևի չաթը։</p>
+        <div class="grid">
+          <div class="pill-card">
+            <strong>Արագ գրանցում</strong>
+            <span class="muted">Անունով մուտք դեպի սպասարկման հերթ։</span>
+          </div>
+          <div class="pill-card">
+            <strong>Ընտրության չաթ</strong>
+            <span class="muted">Դու ես ընտրում՝ Դավիթի հետ խոսել, թե՞ ռոբոտի։</span>
+          </div>
+          <div class="pill-card">
+            <strong>3 փորձի կանոն</strong>
+            <span class="muted">Անվավեր անվան դեպքում՝ մինչև 3 փորձ։</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="support">
+        <h2>Ինչպես է աշխատում</h2>
+        <p class="muted">Սեղմիր չաթի նշանը, ընտրիր «Դավիթ» կամ «Ռոբոտ», գրիր քո իսկական անունը և հայտնվիր ցուցակում։</p>
+      </section>
+
+      <section class="card" id="about">
+        <h2>Դավիթ Հեպոյան</h2>
+        <p class="muted">Անձնական սպասարկման էջ։</p>
+      </section>
+
+      <section class="card hidden" id="staffPanel">
+        <h2>Դավիթի և Ռոբոտի ցուցակ (միայն ներքին տեսք)</h2>
+        <div id="staffAuthBox" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <input id="staffPinInput" type="password" placeholder="Մուտքագրիր PIN (օրինակ՝ 2026)" style="max-width:260px;">
+          <button class="btn primary" id="staffLoginBtn">Բացել ցուցակը</button>
+        </div>
+        <div id="staffWorkspace" class="hidden">
+          <div class="queue-layout">
+            <div>
+              <strong>Գրանցվածներ</strong>
+              <div id="queueList" style="margin-top:8px;"></div>
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <strong id="activeUserTitle">Ընտրիր մարդուն</strong>
+                <button class="btn danger" id="endSessionBtn">Ավարտել զրույցը</button>
+              </div>
+              <div class="msgs" id="staffMsgs"></div>
+              <div style="display:flex; gap:8px; margin-top:8px;">
+                <input id="staffReplyInput" placeholder="Գրել որպես Դավիթ...">
+                <button class="btn primary" id="staffSendBtn">Ուղարկել</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <button class="chat-fab" id="fabBtn" aria-label="Բացել չաթը">💬</button>
+
+    <div class="chat-modal" id="chatModal">
+      <div class="chat-head">
+        <span>Սպասարկման չաթ</span>
+        <button class="btn" id="closeChatBtn" style="padding:4px 10px;">×</button>
+      </div>
+      <div class="chat-body">
+        <div id="stepChoice">
+          <p class="muted" style="margin-bottom:8px;">Ո՞ւմ հետ եք ուզում խոսել։</p>
+          <div style="display:flex; gap:8px;">
+            <button class="btn primary" data-target="davit" style="flex:1;">Դավիթի հետ</button>
+            <button class="btn" data-target="robot" style="flex:1;">Ռոբոտի հետ</button>
+          </div>
+        </div>
+
+        <div id="stepName" class="hidden">
+          <p class="muted" id="targetLabel" style="margin-bottom:6px;"></p>
+          <input id="visitorNameInput" placeholder="Գրեք ձեր անունը (օր․՝ Արամ)">
+          <div id="nameError" style="color:var(--danger); font-size:13px; margin-top:6px;"></div>
+          <button class="btn primary" id="registerBtn" style="margin-top:8px; width:100%;">Գրանցվել և մտնել ցուցակ</button>
+        </div>
+
+        <div id="stepChat" class="hidden">
+          <div class="msgs" id="visitorMsgs" style="min-height:170px; max-height:220px;"></div>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <input id="visitorMsgInput" placeholder="Գրեք հաղորդագրությունը...">
+            <button class="btn primary" id="visitorSendBtn">Ուղարկել</button>
+          </div>
+          <button class="btn" id="finishVisitorBtn" style="margin-top:8px; width:100%;">Ավարտել զրույցը</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'dh_support_queue_v1';
+    const BLOCK_KEY = 'dh_blocked_v1';
+    const STAFF_PIN = '2026';
+
+    const state = {
+      target: 'robot',
+      attempts: 0,
+      currentUserId: null,
+      selectedStaffUserId: null,
+      staffUnlocked: false
+    };
+
+    if (localStorage.getItem(BLOCK_KEY) === '1') {
+      document.getElementById('appView').classList.add('hidden');
+      document.getElementById('blockedView').classList.remove('hidden');
+    }
+
+    function loadQueue() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+      catch { return []; }
+    }
+    function saveQueue(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function isValidName(name) {
+      const clean = name.trim();
+      if (clean.length < 2 || clean.length > 40) return false;
+      if (/^\d+$/.test(clean)) return false;
+      if (/^(.)\1+$/.test(clean)) return false;
+      if (/(test|asdf|qwerty|123|fake|xxx)/i.test(clean)) return false;
+      return /^[\p{L}\s-]+$/u.test(clean);
+    }
+
+    const modal = document.getElementById('chatModal');
+    function openChat() { modal.classList.add('open'); }
+    function closeChat() { modal.classList.remove('open'); }
+
+    document.getElementById('fabBtn').onclick = openChat;
+    document.getElementById('openChatBtn').onclick = openChat;
+    document.getElementById('closeChatBtn').onclick = closeChat;
+
+    document.querySelectorAll('[data-section]').forEach(btn => {
+      btn.onclick = () => {
+        const el = document.getElementById(btn.dataset.section);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      };
+    });
+
+    document.querySelectorAll('[data-target]').forEach(btn => {
+      btn.onclick = () => {
+        state.target = btn.dataset.target;
+        state.attempts = 0;
+        document.getElementById('nameError').textContent = '';
+        document.getElementById('targetLabel').textContent =
+          state.target === 'davit' ? 'Ընտրել եք՝ Դավիթի հետ' : 'Ընտրել եք՝ Ռոբոտի հետ';
+        document.getElementById('stepChoice').classList.add('hidden');
+        document.getElementById('stepName').classList.remove('hidden');
+      };
+    });
+
+    document.getElementById('registerBtn').onclick = () => {
+      const input = document.getElementById('visitorNameInput');
+      const name = input.value.trim();
+      if (!isValidName(name)) {
+        state.attempts += 1;
+        const left = 3 - state.attempts;
+        if (left <= 0) {
+          localStorage.setItem(BLOCK_KEY, '1');
+          document.getElementById('appView').classList.add('hidden');
+          document.getElementById('blockedView').classList.remove('hidden');
+          return;
+        }
+        document.getElementById('nameError').textContent =
+          `Անվավեր անուն։ Մնացել է ${left} փորձ։`;
+        return;
+      }
+
+      const queue = loadQueue();
+      const entry = {
+        id: 'u_' + Date.now(),
+        name,
+        target: state.target,
+        status: 'active',
+        messages: [
+          {
+            from: 'bot',
+            text: state.target === 'davit'
+              ? `${name}, գրանցվեցիք Դավիթի ցուցակում։ Սպասեք միացմանը։`
+              : `Բարև ${name}, ես ռոբոտն եմ։ Ինչո՞վ կարող եմ օգնել։`
+          }
+        ]
+      };
+      queue.unshift(entry);
+      saveQueue(queue);
+
+      state.currentUserId = entry.id;
+      state.selectedStaffUserId = entry.id;
+      document.getElementById('stepName').classList.add('hidden');
+      document.getElementById('stepChat').classList.remove('hidden');
+      renderVisitorChat();
+      renderStaffQueue();
+    };
+
+    function renderVisitorChat() {
+      const queue = loadQueue();
+      const user = queue.find(u => u.id === state.currentUserId);
+      const box = document.getElementById('visitorMsgs');
+      if (!user) return;
+      box.innerHTML = user.messages.map(m =>
+        `<div class="msg ${m.from}"><strong>${m.from === 'visitor' ? user.name : m.from === 'davit' ? 'Դավիթ' : 'Ռոբոտ'}:</strong> ${m.text}</div>`
+      ).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    document.getElementById('visitorSendBtn').onclick = () => {
+      const input = document.getElementById('visitorMsgInput');
+      const text = input.value.trim();
+      if (!text || !state.currentUserId) return;
+      const queue = loadQueue();
+      const user = queue.find(u => u.id === state.currentUserId);
+      if (!user || user.status !== 'active') return;
+
+      user.messages.push({ from: 'visitor', text });
+      if (user.target === 'robot') {
+        user.messages.push({
+          from: 'bot',
+          text: 'Հասկացա։ Ձեր հարցը գրանցված է Դավիթի և ռոբոտի ցուցակում։'
+        });
+      }
+      input.value = '';
+      saveQueue(queue);
+      renderVisitorChat();
+      renderStaffQueue();
+    };
+
+    function closeConversation(userId) {
+      const queue = loadQueue();
+      const user = queue.find(u => u.id === userId);
+      if (!user) return;
+      user.status = 'closed';
+      user.messages.push({ from: 'bot', text: 'Զրույցն ավարտվեց։' });
+      saveQueue(queue);
+      renderVisitorChat();
+      renderStaffQueue();
+    }
+
+    document.getElementById('finishVisitorBtn').onclick = () => {
+      if (state.currentUserId) closeConversation(state.currentUserId);
+      document.getElementById('stepChat').classList.add('hidden');
+      document.getElementById('stepChoice').classList.remove('hidden');
+      document.getElementById('visitorNameInput').value = '';
+      state.currentUserId = null;
+    };
+
+    document.getElementById('staffToggleBtn').onclick = () => {
+      document.getElementById('staffPanel').classList.toggle('hidden');
+      renderStaffQueue();
+    };
+
+    document.getElementById('staffLoginBtn').onclick = () => {
+      const pin = document.getElementById('staffPinInput').value.trim();
+      if (pin === STAFF_PIN) {
+        state.staffUnlocked = true;
+        document.getElementById('staffAuthBox').classList.add('hidden');
+        document.getElementById('staffWorkspace').classList.remove('hidden');
+        renderStaffQueue();
+      }
+    };
+
+    function renderStaffQueue() {
+      if (!state.staffUnlocked) return;
+      const queue = loadQueue();
+      const listEl = document.getElementById('queueList');
+      listEl.innerHTML = queue.length
+        ? queue.map(u => `
+          <button class="user-item ${u.id === state.selectedStaffUserId ? 'active' : ''}" data-uid="${u.id}">
+            <strong>${u.name}</strong> · ${u.target === 'davit' ? 'Դավիթ' : 'Ռոբոտ'}<br>
+            <span class="muted">${u.status === 'active' ? 'Ակտիվ' : 'Ավարտված'}</span>
+          </button>
+        `).join('')
+        : '<p class="muted">Ցուցակը դատարկ է։</p>';
+
+      listEl.querySelectorAll('[data-uid]').forEach(btn => {
+        btn.onclick = () => {
+          state.selectedStaffUserId = btn.dataset.uid;
+          renderStaffQueue();
+        };
+      });
+
+      const selected = queue.find(u => u.id === state.selectedStaffUserId) || queue[0];
+      const msgBox = document.getElementById('staffMsgs');
+      if (!selected) {
+        document.getElementById('activeUserTitle').textContent = 'Ցուցակը դատարկ է';
+        msgBox.innerHTML = '';
+        return;
+      }
+      state.selectedStaffUserId = selected.id;
+      document.getElementById('activeUserTitle').textContent =
+        `${selected.name} (${selected.target === 'davit' ? 'Դավիթ' : 'Ռոբոտ'})`;
+      msgBox.innerHTML = selected.messages.map(m =>
+        `<div class="msg ${m.from}"><strong>${m.from}:</strong> ${m.text}</div>`
+      ).join('');
+      msgBox.scrollTop = msgBox.scrollHeight;
+    }
+
+    document.getElementById('staffSendBtn').onclick = () => {
+      const input = document.getElementById('staffReplyInput');
+      const text = input.value.trim();
+      if (!text || !state.selectedStaffUserId) return;
+      const queue = loadQueue();
+      const user = queue.find(u => u.id === state.selectedStaffUserId);
+      if (!user) return;
+      user.messages.push({ from: 'davit', text });
+      input.value = '';
+      saveQueue(queue);
+      renderStaffQueue();
+      if (state.currentUserId === user.id) renderVisitorChat();
+    };
+
+    document.getElementById('endSessionBtn').onclick = () => {
+      if (state.selectedStaffUserId) closeConversation(state.selectedStaffUserId);
+    };
+  </script>
+</body>
+</html>
