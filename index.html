@@ -3,238 +3,296 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Davit Hepoyan — Zero-Ad Robot Studio</title>
+  <title>Davit Hepoyan — Full GitHub & CM Studio</title>
   <style>
-    :root{--bg:#0c0d10;--panel:#14161c;--line:#262a34;--txt:#eef0f4;--muted:#9aa1b2;--acc:#7c8cff;--ok:#34d399;--bad:#f87171}
-    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,sans-serif}
-    .wrap{max-width:1100px;margin:0 auto;padding:22px}
-    header{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(12,13,16,.92);backdrop-filter:blur(8px);z-index:10}
-    .nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-    .brand{font-weight:700;letter-spacing:.04em;margin-right:auto}
+    :root{
+      --bg:#090b10;--panel:#111520;--panel2:#0d1018;--line:#242b3d;
+      --txt:#eef2f8;--muted:#9aa6bc;--acc:#58a6ff;--ok:#2ea043;--warn:#d29922;--bad:#f85149;
+      --sheet-w:24cm;--sheet-h:16cm;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    a{color:inherit;text-decoration:none}
     button,input,select,textarea{font:inherit;color:inherit}
-    .btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;background:var(--panel);border:1px solid var(--line);padding:9px 13px;border-radius:8px;cursor:pointer}
-    .btn.acc{background:var(--acc);border-color:var(--acc);color:#090a0f;font-weight:700}
-    .btn.ok{background:var(--ok);border-color:var(--ok);color:#061610;font-weight:700}
+
+    /* GitHub Top Bar */
+    .gh-top{background:#010409;border-bottom:1px solid var(--line);padding:10px 14px;position:sticky;top:0;z-index:50}
+    .gh-top-inner{max-width:1380px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .gh-logo{font-weight:800;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:#161b22}
+    .gh-search{flex:1;min-width:180px;background:#0d1117;border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+
+    /* Repo Tabs */
+    .gh-tabs{background:#0d1117;border-bottom:1px solid var(--line);padding:0 14px;overflow-x:auto;white-space:nowrap}
+    .gh-tabs-inner{max-width:1380px;margin:0 auto;display:flex;gap:4px}
+    .tab{display:inline-flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:2px solid transparent;color:var(--muted);font-size:13px}
+    .tab:hover,.tab.active{color:var(--txt);border-bottom-color:#f78166}
+
+    .container{max-width:1380px;margin:0 auto;padding:16px}
+    .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:14px}
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:6px;border:1px solid var(--line);background:#161b22;cursor:pointer;font-size:13px}
+    .btn:hover{border-color:#484f58}
+    .btn.pri{background:#238636;border-color:#2ea043;color:#fff;font-weight:600}
+    .btn.acc{background:#1f6feb;border-color:#58a6ff;color:#fff;font-weight:600}
     .btn:disabled{opacity:.45;cursor:not-allowed}
-    .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;margin-top:20px}
-    @media(max-width:860px){.grid{grid-template-columns:1fr}}
-    .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
-    h1{margin:0 0 6px;font-size:24px} h2{margin:0 0 10px;font-size:16px}
-    .muted{color:var(--muted)} .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-    input,select{flex:1;min-width:140px;background:#0c0d10;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
-    textarea{width:100%;min-height:170px;background:#0c0d10;border:1px solid var(--line);border-radius:8px;padding:12px;font-family:ui-monospace,monospace;font-size:13px}
-    .msg{margin-top:8px;font-size:13px} .ok{color:var(--ok)} .bad{color:var(--bad)}
-    iframe{width:100%;height:300px;border:1px solid var(--line);border-radius:10px;background:#fff;margin-top:10px}
-    .log{max-height:180px;overflow:auto;background:#0c0d10;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12px;margin-top:10px}
-    .badge{display:inline-block;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:#0c0d10;font-size:12px}
+
+    .layout{display:grid;grid-template-columns:360px 1fr;gap:14px;align-items:start}
+    @media(max-width:980px){.layout{grid-template-columns:1fr}}
+
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+    h1{margin:0 0 4px;font-size:20px}
+    h2{margin:0 0 10px;font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+    .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    input,select{flex:1;min-width:110px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+    textarea{width:100%;min-height:190px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+
+    /* CM Ruler + Live Sheet */
+    .ruler-wrap{overflow:auto;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px}
+    .ruler-cm{
+      height:28px;width:var(--sheet-w);margin-bottom:10px;border-bottom:2px solid var(--acc);
+      background:repeating-linear-gradient(to right,var(--acc) 0,var(--acc) 1px,transparent 1px,transparent 1cm);
+      position:relative;font-size:10px;color:var(--muted)
+    }
+    .sheet{
+      width:var(--sheet-w);min-height:var(--sheet-h);background:#fff;color:#111;
+      border-radius:6px;border:2px solid #30363d;overflow:hidden;display:flex;flex-direction:column
+    }
+    .sheet iframe{width:100%;flex:1;min-height:360px;border:0;background:#fff}
+
+    .msg{margin-top:8px;font-size:13px}
+    .ok{color:#3fb950} .bad{color:var(--bad)} .warn{color:var(--warn)}
+    .log{max-height:180px;overflow:auto;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px;font-size:12px;margin-top:8px}
+    .pill{padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);font-size:12px}
   </style>
 </head>
 <body>
-  <header>
-    <div class="wrap nav">
-      <div class="brand">DAVIT HEPOYAN</div>
-      <a class="btn" href="https://github.com/hktshdpyr7-prog/davit-hepoyan-site" target="_blank" rel="noopener">Repo</a>
-      <a class="btn" href="https://github.com/hktshdpyr7-prog/davit-hepoyan-site/edit/main/index.html" target="_blank" rel="noopener">Edit index.html</a>
-      <a class="btn" href="https://github.com/hktshdpyr7-prog/davit-hepoyan-site/actions" target="_blank" rel="noopener">Actions</a>
-      <a class="btn" href="https://github.com/hktshdpyr7-prog/davit-hepoyan-site/settings/pages" target="_blank" rel="noopener">Pages</a>
-      <button class="btn" onclick="openLive()">Live site</button>
+  <div class="gh-top">
+    <div class="gh-top-inner">
+      <a class="gh-logo" href="https://github.com/hktshdpyr7-prog/davit-hepoyan-site" target="_blank" rel="noopener">GH</a>
+      <strong>hktshdpyr7-prog / davit-hepoyan-site</strong>
+      <input id="ghFilter" class="gh-search" placeholder="Արագ որոնում կոճակների մեջ (օր. actions, pages, branches)..." oninput="filterTabs()">
+      <span class="pill" id="cmReadout">24.0 cm × 16.0 cm</span>
+      <span class="pill" id="guardPill">0 Ads · Locked</span>
     </div>
-  </header>
+  </div>
 
-  <main class="wrap">
-    <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+  <nav class="gh-tabs" id="ghTabs">
+    <div class="gh-tabs-inner">
+      <a class="tab active" href="https://github.com/hktshdpyr7-prog/davit-hepoyan-site" target="_blank" rel="noopener">Code</a>
+      <a class="tab" href="https://github.com/hktshdpyr7-prog/davit-hepoyan-site/issues" target="_blank" rel="noopener">Issues</a>
+      <a class="tab" href="https://github.com/hktshdpyr7-prog/davit-hepoyan-site/pulls" target="_blank" rel="noopener">Pull requests</a>
+      <a class="tab" href="https://github.com/hktshdpyr7-prog/davit-hepoyan-site/actions" target="_blank" rel="noopener">Actions</a>
+      <a class="tab" href="https://github.com/hktshdpyr7-prog/davit-hepoyan-site/projects" target="_blank" rel="noopener">Projects</a>
+      <a class="tab" href="https://github.com/hktshdpyr7-prog/davit-hepoyan-site/wiki" target="_blank" rel="noopener">Wiki</a>
+      <a class="tab" href="https://github.com/hktshdpyr7-prog/davit-hepoyan-site/security" target="_blank" rel="noopener">Security</a>
+      <a class="tab" href="https://github.com/hktshdpyr7-prog/davit-hepoyan-site/pulse" target="_blank" rel="noopener">Insights</a>
+      <a class="tab" href="https://github.com/hktshdpyr7-prog/davit-hepoyan-site/settings" target="_blank" rel="noopener">Settings</a>
+      <a class="tab" href="https://github.com/hktshdpyr7-prog/davit-hepoyan-site/settings/pages" target="_blank" rel="noopener">Pages</a>
+      <a class="tab" href="https://github.com/hktshdpyr7-prog/davit-hepoyan-site/branches" target="_blank" rel="noopener">Branches</a>
+      <a class="tab" href="https://github.com/hktshdpyr7-prog/davit-hepoyan-site/tags" target="_blank" rel="noopener">Tags</a>
+      <a class="tab" href="https://github.com/hktshdpyr7-prog/davit-hepoyan-site/commits/main" target="_blank" rel="noopener">Commits</a>
+      <a class="tab" href="https://github.com/hktshdpyr7-prog/davit-hepoyan-site/releases" target="_blank" rel="noopener">Releases</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="toolbar">
+      <a class="btn pri" href="https://github.com/hktshdpyr7-prog/davit-hepoyan-site/edit/main/index.html" target="_blank" rel="noopener">Edit index.html</a>
+      <a class="btn" href="https://github.com/hktshdpyr7-prog/davit-hepoyan-site/new/main" target="_blank" rel="noopener">New file</a>
+      <a class="btn" href="https://github.com/hktshdpyr7-prog/davit-hepoyan-site/blame/main/index.html" target="_blank" rel="noopener">Blame</a>
+      <a class="btn" href="https://github.com/hktshdpyr7-prog/davit-hepoyan-site/raw/main/index.html" target="_blank" rel="noopener">Raw</a>
+      <a class="btn" href="https://github.com/hktshdpyr7-prog/davit-hepoyan-site/tree/main" target="_blank" rel="noopener">main tree</a>
+      <button class="btn acc" onclick="openLive()">Live site (.io)</button>
+      <button class="btn" onclick="copyUrl('https://github.com/hktshdpyr7-prog/davit-hepoyan-site/edit/main/index.html')">Copy Edit URL</button>
+      <button class="btn" onclick="copyUrl('https://hktshdpyr7-prog.github.io/davit-hepoyan-site/')">Copy Live URL</button>
+    </div>
+
+    <div class="layout">
       <div>
-        <h1>Ռոբոտի կայքի ստեղծման կոնսոլ</h1>
-        <div class="muted">Անվճար · Առանց գովազդի · Առանց «Ես համաձայն եմ» տեքստի · Անունը վերջանում է .com, .io կամ .am</div>
+        <div class="card">
+          <h1>Ռոբոտի կոնսոլ</h1>
+          <div class="msg warn">Առանց «Ես համաձայն եմ» դաշտի · Անունը՝ .com / .io / .am · 0 գովազդ</div>
+
+          <h2 style="margin-top:12px">1. Անուն և ժամանակ</h2>
+          <div class="row">
+            <input id="domainInp" placeholder="օր. studio.am կամ robot.io">
+            <select id="secSel">
+              <option value="10">10 վրկ</option>
+              <option value="60" selected>1 րոպե</option>
+              <option value="300">5 րոպե</option>
+              <option value="600">10 րոպե</option>
+            </select>
+            <button class="btn acc" onclick="fixDomain()">Ֆիքսել</button>
+          </div>
+          <div id="domainMsg" class="msg"></div>
+
+          <h2 style="margin-top:12px">2. Չափսեր (սանտիմետրերով)</h2>
+          <div class="row">
+            <input id="cmW" type="number" min="8" max="60" step="0.5" value="24" placeholder="Լայնություն (cm)">
+            <input id="cmH" type="number" min="8" max="60" step="0.5" value="16" placeholder="Բարձրություն (cm)">
+            <button class="btn" onclick="applyCm()">Կիրառել cm</button>
+          </div>
+          <div class="row">
+            <button class="btn" onclick="setPresetCm(14.8,21)">A5 (14.8×21cm)</button>
+            <button class="btn" onclick="setPresetCm(21,29.7)">A4 (21×29.7cm)</button>
+            <button class="btn" onclick="setPresetCm(24,16)">Studio (24×16cm)</button>
+          </div>
+
+          <h2 style="margin-top:12px">3. HTML կոդ (կողպված)</h2>
+          <textarea id="htmlInp" placeholder="Տեղադրիր HTML կոդը..."></textarea>
+          <div class="row">
+            <button class="btn acc" id="lockBtn" onclick="lockHtml()" disabled>Կողպել կոդը</button>
+            <button class="btn" onclick="loadSample()">Մաքուր օրինակ</button>
+          </div>
+          <div id="codeMsg" class="msg"></div>
+
+          <h2 style="margin-top:12px">4. Թողարկում (1 սեղմում)</h2>
+          <div id="timerBox" class="msg warn">Սպասում է անվանը և կոդին։</div>
+          <div class="row">
+            <button class="btn pri" id="shipBtn" onclick="shipNow()" disabled>Գցել</button>
+            <button class="btn" onclick="saveHtml()">Քաշել .html</button>
+            <button class="btn" onclick="location.reload()">Զրոյացնել</button>
+          </div>
+          <div id="shipMsg" class="msg"></div>
+        </div>
+
+        <div class="card">
+          <h2>Մատյան (Audit Log)</h2>
+          <div id="logBox" class="log"></div>
+        </div>
       </div>
-      <div class="badge" id="statusBadge">Սպասում է անվանը</div>
+
+      <div class="card">
+        <h2>Չափսավորված նախադիտում (1 cm = 37.795 px CSS)</h2>
+        <div class="ruler-wrap">
+          <div class="ruler-cm" id="ruler"></div>
+          <div class="sheet" id="sheet">
+            <iframe id="frame" title="Live HTML Sheet"></iframe>
+          </div>
+        </div>
+      </div>
     </div>
-
-    <div class="grid">
-      <section class="card">
-        <h2>1. Անուն (պարտադիր .com / .io / .am)</h2>
-        <div class="row">
-          <input id="siteName" placeholder="Օր. davit-studio.am կամ իմ-կայք.com">
-          <select id="reviewSec" title="Ուսումնասիրման ժամանակ">
-            <option value="15">Ուսումնասիրում՝ 15 վրկ</option>
-            <option value="60" selected>Ուսումնասիրում՝ 1 րոպե</option>
-            <option value="300">Ուսումնասիրում՝ 5 րոպե</option>
-            <option value="600">Ուսումնասիրում՝ 10 րոպե</option>
-          </select>
-          <button class="btn acc" onclick="lockDomain()">Ֆիքսել անունը</button>
-        </div>
-        <div id="nameMsg" class="msg"></div>
-
-        <h2 style="margin-top:16px">2. Կոդ (կողպված առանց գովազդի և ավելորդ ուղղության)</h2>
-        <textarea id="codeBox" placeholder="Տեղադրիր HTML կոդը..."></textarea>
-        <div class="row">
-          <button class="btn acc" id="lockCodeBtn" onclick="lockCode()" disabled>Ֆիքսել կոդը</button>
-          <button class="btn" onclick="fillCleanSample()">Մաքուր HTML օրինակ</button>
-        </div>
-        <div id="codeMsg" class="msg"></div>
-
-        <h2 style="margin-top:16px">3. Ուսումնասիրում և ուղիղ հրապարակում (առանց գրելու)</h2>
-        <div id="timerMsg" class="muted">Նախ ֆիքսիր անունը և կոդը։</div>
-        <div class="row">
-          <button class="btn ok" id="deployBtn" onclick="deployNow()" disabled>Գցել (հաստատել 1 սեղմումով)</button>
-          <button class="btn" onclick="downloadFile()">Քաշել .html</button>
-          <button class="btn" onclick="resetAll()">Նորից</button>
-        </div>
-        <div id="deployMsg" class="msg"></div>
-      </section>
-
-      <aside class="card">
-        <h2>Նախադիտում և ֆիքսված կանոններ</h2>
-        <iframe id="preview" title="Preview"></iframe>
-        <div class="log" id="logBox"></div>
-      </aside>
-    </div>
-  </main>
+  </div>
 
   <script>
-    const AD_BLOCK = [
-      /adsbygoogle/i, /googlesyndication/i, /doubleclick/i, /adservice/i,
-      /banner[-_]?ad/i, /popup[-_]?ad/i, /sponsored/i, /affiliate/i,
-      /taboola/i, /outbrain/i, /propellerads/i, /adsterra/i, /monetag/i,
-      /ucom/i, /vivacell/i, /viva-mts/i
+    const BLOCK_RX = [
+      /adsbygoogle/i,/googlesyndication/i,/doubleclick/i,/adservice/i,
+      /banner[-_]?ad/i,/popup[-_]?ad/i,/sponsored/i,/affiliate/i,
+      /taboola/i,/outbrain/i,/propellerads/i,/adsterra/i,/monetag/i,
+      /ucom/i,/vivacell/i,/viva-mts/i
     ];
+    const st = { domain:'', code:'', hash:'', endAt:0, locked:false, ready:false, logs:[] };
 
-    const state = {
-      domain: '',
-      code: '',
-      lockedCode: '',
-      hash: '',
-      endTime: 0,
-      locked: false,
-      ready: false,
-      logs: []
+    const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    const log = t => {
+      const time = new Date().toLocaleTimeString('hy-AM');
+      st.logs.unshift(`[${time}] ${t}`);
+      logBox.innerHTML = st.logs.map(x => `<div>${esc(x)}</div>`).join('');
     };
+    const isBlocked = v => BLOCK_RX.some(r => r.test(v));
 
-    const LIVE_URL = 'https://hktshdpyr7-prog.github.io/davit-hepoyan-site/';
-    function openLive(){ window.open(LIVE_URL + '?v=' + Date.now(), '_blank', 'noopener'); }
-
-    function esc(s){ return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
-    function addLog(t){
-      const ts = new Date().toLocaleTimeString('hy-AM');
-      state.logs.unshift(`[${ts}] ${t}`);
-      logBox.innerHTML = state.logs.map(x => `<div>${esc(x)}</div>`).join('');
+    function filterTabs(){
+      const q = ghFilter.value.trim().toLowerCase();
+      document.querySelectorAll('#ghTabs .tab').forEach(el => {
+        const hit = !q || el.textContent.toLowerCase().includes(q) || el.href.toLowerCase().includes(q);
+        el.style.display = hit ? '' : 'none';
+      });
     }
+    function openLive(){ window.open('https://hktshdpyr7-prog.github.io/davit-hepoyan-site/?v=' + Date.now(), '_blank', 'noopener'); }
+    function copyUrl(u){ navigator.clipboard?.writeText(u); log('Պատճենվեց՝ ' + u); }
 
-    function hasAds(html){ return AD_BLOCK.some(rx => rx.test(html)); }
-
-    async function sha256(str){
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,'0')).join('');
+    function applyCm(){
+      const w = Math.max(8, Math.min(60, Number(cmW.value) || 24));
+      const h = Math.max(8, Math.min(60, Number(cmH.value) || 16));
+      document.documentElement.style.setProperty('--sheet-w', w + 'cm');
+      document.documentElement.style.setProperty('--sheet-h', h + 'cm');
+      cmReadout.textContent = `${w.toFixed(1)} cm × ${h.toFixed(1)} cm`;
+      ruler.innerHTML = '';
+      for(let i = 1; i <= Math.floor(w); i++){
+        const mark = document.createElement('span');
+        mark.textContent = i + 'cm';
+        mark.style.cssText = `position:absolute;left:calc(${i}cm - 14px);top:2px`;
+        ruler.appendChild(mark);
+      }
+      log(`Չափսը դրվեց՝ ${w}cm × ${h}cm`);
     }
+    function setPresetCm(w,h){ cmW.value=w; cmH.value=h; applyCm(); }
+    applyCm();
 
-    function lockDomain(){
-      const raw = siteName.value.trim().toLowerCase();
-      // Պարտադիր վերջում .com, .io կամ .am, առանց սահմանափակող 40-41 թվի
-      const ok = /^[^\s/\\?#]+\.(com|io|am)$/.test(raw) && raw.length >= 5;
-      if(!ok){
-        nameMsg.className = 'msg bad';
-        nameMsg.textContent = 'Անունը պետք է վերջանա .com, .io կամ .am-ով (օր. my-site.am):';
+    function fixDomain(){
+      const v = domainInp.value.trim().toLowerCase();
+      if(!/^[^\s/\\?#]+\.(com|io|am)$/.test(v) || isBlocked(v)){
+        domainMsg.className = 'msg bad';
+        domainMsg.textContent = 'Անունը պետք է լինի առանց գովազդի և վերջանա .com, .io կամ .am-ով։';
         return;
       }
-      if(hasAds(raw)){
-        nameMsg.className = 'msg bad';
-        nameMsg.textContent = 'Արգելված անուն է։';
-        return;
-      }
-      state.domain = raw;
-      siteName.readOnly = true;
-      reviewSec.disabled = true;
-      lockCodeBtn.disabled = false;
-      statusBadge.textContent = 'Ֆիքսված՝ ' + raw;
-      nameMsg.className = 'msg ok';
-      nameMsg.textContent = `Անունը ֆիքսվեց՝ ${raw} (ռոբոտը չի կարող փոխել կամ ուղղություն ավելացնել):`;
-      addLog(`Անունը ֆիքսվեց՝ ${raw}`);
+      st.domain = v;
+      domainInp.readOnly = true;
+      secSel.disabled = true;
+      lockBtn.disabled = false;
+      domainMsg.className = 'msg ok';
+      domainMsg.textContent = `Ֆիքսվեց՝ ${v} (ռոբոտը չի կարող փոխել կամ ուղղություն ավելացնել)։`;
+      log(`Անունը ֆիքսվեց՝ ${v}`);
     }
 
-    function fillCleanSample(){
-      codeBox.value = `<!DOCTYPE html>
-<html lang="hy">
-<meta charset="utf-8">
-<title>${state.domain || 'Մաքուր էջ'}</title>
-<body style="font-family:system-ui;padding:32px;background:#111;color:#eee">
-  <h1>${state.domain || 'Մաքուր էջ'}</h1>
-  <p>Անվճար էջ՝ առանց գովազդների։</p>
-</body>
-</html>`;
+    function loadSample(){
+      htmlInp.value = `<!DOCTYPE html><html lang="hy"><meta charset="utf-8"><body style="font-family:system-ui;padding:24px;margin:0"><h2>${st.domain||'Մաքուր էջ'}</h2><p>Առանց գովազդի, ֆիքսված չափսով էջ։</p></body></html>`;
     }
 
-    async function lockCode(){
-      if(!state.domain) return;
-      const html = codeBox.value.trim();
-      if(html.length < 10){
+    async function lockHtml(){
+      if(!st.domain) return;
+      const html = htmlInp.value.trim();
+      if(html.length < 10 || isBlocked(html)){
         codeMsg.className = 'msg bad';
-        codeMsg.textContent = 'Տեղադրիր HTML կոդը։';
+        codeMsg.textContent = 'Մերժվեց՝ կամ շատ կարճ է, կամ պարունակում է գովազդ/արգելված անուն։';
+        log('Մերժվեց կոդի կողպումը։');
         return;
       }
-      if(hasAds(html)){
-        codeMsg.className = 'msg bad';
-        codeMsg.textContent = 'ՄԵՐԺՎԱԾ Է. Գովազդ կամ արգելված անուն հայտնաբերվեց։';
-        addLog('Մերժվեց՝ գովազդ/արգելված բառ։');
-        return;
-      }
-      state.code = html;
-      state.lockedCode = html;
-      state.hash = (await sha256(html)).slice(0, 12);
-      state.locked = true;
-      state.ready = false;
-      const secs = Number(reviewSec.value) || 60;
-      state.endTime = Date.now() + secs * 1000;
-      codeBox.readOnly = true;
-      lockCodeBtn.disabled = true;
-      preview.srcdoc = html;
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(html));
+      st.hash = [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,12);
+      st.code = html;
+      st.locked = true;
+      st.ready = false;
+      const secs = Number(secSel.value) || 60;
+      st.endAt = Date.now() + secs * 1000;
+      htmlInp.readOnly = true;
+      lockBtn.disabled = true;
+      frame.srcdoc = html;
       codeMsg.className = 'msg ok';
-      codeMsg.textContent = `Կոդը կողպվեց (SHA ${state.hash})։ Ռոբոտը չի կարող փոխել այն։`;
-      addLog(`Կոդը կողպվեց (${state.domain}, SHA ${state.hash}), ժամանակ՝ ${secs}վ։`);
+      codeMsg.textContent = `Կողպվեց (SHA ${st.hash})։`;
+      log(`Կոդը կողպվեց ${secs}վ ստուգմամբ (SHA ${st.hash})։`);
     }
 
     setInterval(() => {
-      if(!state.locked || state.ready) return;
-      // Եթե ինչ-որ մեկը փորձի փոխել կողպված կոդը՝ վերականգնում է
-      if(codeBox.value !== state.lockedCode){
-        codeBox.value = state.lockedCode;
-        addLog('Կասեցվեց կողպված կոդը փոխելու փորձը։');
-      }
-      const left = Math.max(0, Math.ceil((state.endTime - Date.now()) / 1000));
+      if(!st.locked || st.ready) return;
+      if(htmlInp.value !== st.code){ htmlInp.value = st.code; log('Հետ շրջվեց կողպված կոդը փոխելու փորձը։'); }
+      const left = Math.max(0, Math.ceil((st.endAt - Date.now()) / 1000));
       if(left > 0){
-        timerMsg.className = 'muted';
-        timerMsg.textContent = `Ռոբոտն ուսումնասիրում է՝ մնաց ${left} վրկ...`;
-        deployBtn.disabled = true;
+        timerBox.className = 'msg warn';
+        timerBox.textContent = `Ուսումնասիրում՝ մնաց ${left} վրկ...`;
+        shipBtn.disabled = true;
       } else {
-        state.ready = true;
-        timerMsg.className = 'msg ok';
-        timerMsg.textContent = 'Ուսումնասիրումն ավարտվեց։ Կարող ես սեղմել «Գցել»։';
-        deployBtn.disabled = false;
-        statusBadge.textContent = 'Պատրաստ է գցելու';
+        st.ready = true;
+        timerBox.className = 'msg ok';
+        timerBox.textContent = 'Պատրաստ է։ Սեղմիր «Գցել»։';
+        shipBtn.disabled = false;
       }
     }, 400);
 
-    function deployNow(){
-      if(!state.ready || hasAds(state.lockedCode)) return;
-      statusBadge.textContent = 'Հաստատված է · ' + state.domain;
-      deployMsg.className = 'msg ok';
-      deployMsg.textContent = `Հաստատվեց առանց տեքստ մուտքագրելու։ Պատրաստ է «${state.domain}.html» (SHA ${state.hash})։`;
-      addLog(`ԳՑՎԵՑ/ՀԱՍՏԱՏՎԵՑ՝ ${state.domain} (0 գովազդ)։`);
+    function shipNow(){
+      if(!st.ready || isBlocked(st.code)) return;
+      shipMsg.className = 'msg ok';
+      shipMsg.textContent = `Գցված/հաստատված է՝ ${st.domain} (SHA ${st.hash}, 0 գովազդ)։`;
+      log(`ԳՑՎԵՑ՝ ${st.domain}`);
     }
 
-    function downloadFile(){
-      if(!state.lockedCode){
-        deployMsg.className = 'msg bad';
-        deployMsg.textContent = 'Նախ ֆիքսիր կոդը։';
-        return;
-      }
-      const blob = new Blob([state.lockedCode], {type:'text/html;charset=utf-8'});
+    function saveHtml(){
+      if(!st.code){ shipMsg.className='msg bad'; shipMsg.textContent='Նախ կողպիր կոդը։'; return; }
+      const blob = new Blob([st.code], {type:'text/html;charset=utf-8'});
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `${state.domain || 'page.am'}.html`;
+      a.download = `${st.domain||'page.am'}.html`;
       a.click();
     }
-
-    function resetAll(){ location.reload(); }
   </script>
 </body>
 </html>
